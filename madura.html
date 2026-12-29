@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>TREN METERING GI BANGKALAN</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+:root{
+  --bg:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%);--card:#ffffff;--widget:#f1f5f9;
+  --text:#0f172a;--muted:#475569;--border:#dbe3ec;--grid:#e8edf3;
+  --ok:#047857;--warn:#b45309;--bad:#dc2626;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;
+}
+body.dark-mode{
+  --bg:linear-gradient(135deg,#0f172a 0%,#082f49 100%);--card:#111a2e;--widget:#1e293b;
+  --text:#f8fafc;--muted:#94a3b8;--border:#2a3850;--grid:#1f2b41;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);background-attachment:fixed;color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;padding:14px 18px;gap:12px;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+h1{font-size:1.15rem;font-weight:800}
+#status{font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:7px;color:var(--muted)}
+#status::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#clock{font-size:.85rem;font-weight:700;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px}
+button,a.btn{font:inherit;font-size:.8rem;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:7px;
+  padding:7px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+button:hover,a.btn:hover{color:var(--text)}
+button[aria-pressed=true]{background:var(--widget);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.solo{background:var(--card);border:1px solid var(--border);border-radius:10px}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+#note{font-size:.78rem;font-weight:600;color:var(--muted)}
+#demo{background:var(--warn);color:#fff;font-weight:800;font-size:.85rem;border-radius:10px;padding:8px 14px}
+body.dark-mode #demo{color:#1c1400}
+#demo a{color:inherit}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#grid{flex:1;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(230px,1fr)}
+#grid.one{grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.top h2{font-size:.92rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:.7rem;font-weight:800;white-space:nowrap;color:var(--muted)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 4px;font-size:.76rem;font-weight:600;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:14px;height:3px;border-radius:2px}
+.legend b{color:var(--text);font-size:.92rem;font-weight:800}
+.plot{flex:1;min-height:130px;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;border-radius:6px}
+#tablewrap{overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 14px}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-weight:600}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-size:.74rem;color:var(--muted)}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr:last-child td{border-bottom:0}
+#empty{margin:auto;text-align:center;max-width:460px;line-height:1.6;font-weight:600;color:var(--muted)}
+#empty strong{display:block;color:var(--text);font-size:1.05rem}
+#empty button{margin-top:14px;color:var(--text)}
+@media(max-width:1000px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){body{padding:12px}#grid{grid-template-columns:minmax(0,1fr)}.right{margin-left:0}.seg{overflow-x:auto;max-width:100%}}
+</style>
+</head>
+<body class="dark-mode">
+<header>
+  <h1>TREN GI 150KV BANGKALAN</h1>
+  <div id="status" role="status">Menghubungkan</div>
+  <div class="right"><span id="clock"></span><a class="btn solo" id="home" href="/">Dashboard</a><button class="solo" id="theme">Mode terang</button></div>
+</header>
+<div id="demo" hidden>DATA SIMULASI. Angka di halaman ini bukan pembacaan meter. <a id="exitdemo" href="?">Kembali ke data asli</a></div>
+<div class="bar">
+  <div class="seg" id="segWin" role="group" aria-label="Rentang waktu"></div>
+  <div class="seg" id="segPar" role="group" aria-label="Parameter"></div>
+  <div class="seg" id="segView" role="group" aria-label="Tampilan"></div>
+  <button class="solo" id="csv">Unduh CSV</button>
+</div>
+<div id="note"></div>
+<main>
+  <div id="empty"><strong>Menunggu data meter</strong>Grafik mulai tergambar begitu data pertama diterima.<br><button class="solo" id="trydemo">Lihat contoh dengan data simulasi</button></div>
+  <div id="grid" hidden></div>
+  <div id="tablewrap" hidden><table><thead></thead><tbody></tbody></table></div>
+</main>
+<script>
+'use strict';
+/* ===== KONFIGURASI ===== */
+const FALLBACK_HOST = 'meter.garduxlogic.com';   // dipakai bila file dibuka dari komputer atau GitHub Pages
+const LOAD_WARN = 80, LOAD_MAX = 100;            // batas beban, % dari In
+const STALE_MS = 10000;                          // tanpa data selama ini = data terhenti
+const KEEP_RAW = 65*60e3, KEEP_MIN = 7*24*3600e3; // simpanan: rinci 65 menit, per menit 7 hari
+
+/* Urutan nilai tiap bay: 0-2 tegangan, 3-5 arus, 6 P, 7 Q, 8 arus tertinggi, 9 tegangan rata-rata */
+const PARAMS = {
+  load:{name:'Beban',unit:'%',dec:1,phase:[[8,'Fasa tertinggi']],all:8,span:10,pct:true},
+  i:{name:'Arus',unit:'A',dec:1,phase:[[3,'R'],[4,'S'],[5,'T']],all:8,allNote:'arus fasa tertinggi',span:20},
+  v:{name:'Tegangan',unit:'kV',dec:1,phase:[[0,'RS'],[1,'ST'],[2,'TR']],all:9,allNote:'rata-rata tiga tegangan antarfasa',span:3},
+  p:{name:'P',unit:'MW',dec:2,phase:[[6,'P total']],all:6,span:5},
+  q:{name:'Q',unit:'MVAR',dec:2,phase:[[7,'Q total']],all:7,span:4}
+};
+const WINS = [[5,'5 mnt'],[15,'15 mnt'],[60,'1 jam'],[360,'6 jam'],[1440,'24 jam'],[10080,'7 hari']];
+const VIEWS = [['bay','Per bay'],['all','Gabungan'],['table','Tabel']];
+const REMOTE = !/^https?:$/.test(location.protocol) || /\.github\.io$/.test(location.hostname);
+const $ = id => document.getElementById(id);
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const DEMO = new URLSearchParams(location.search).has('demo');
+
+let win = +store.get('tr_win') || 15, par = store.get('tr_par') || 'load', view = store.get('tr_view') || 'bay';
+if(!WINS.some(w=>w[0]===win)) win = 15;
+if(!PARAMS[par]) par = 'load';
+if(!VIEWS.some(v=>v[0]===view)) view = 'bay';
+
+let bays = [];            // {id,label,nom,online}
+let raw = [], mins = [];  // raw: {t,m:{id:[10]}}  mins: {t,m:{id:{a,lo,hi}}}
+let acc = null, demo = false, lastMsg = 0, startedAt = Date.now(), hoverT = null, cards = [];
+
+/* ===== PENYIMPANAN (IndexedDB) ===== */
+let db = null;
+function openDB(){
+  return new Promise(res=>{
+    try{
+      const r = indexedDB.open('tren-metering',1);
+      r.onupgradeneeded = ()=>{ for(const s of ['raw','min']) r.result.createObjectStore(s,{keyPath:'t'}); r.result.createObjectStore('meta'); };
+      r.onsuccess = ()=>{ db = r.result; res(); };
+      r.onerror = r.onblocked = ()=>res();
+    }catch(e){ res(); }
+  });
+}
+function all(name, from){
+  return new Promise(res=>{
+    if(!db) return res([]);
+    const r = db.transaction(name).objectStore(name).getAll(IDBKeyRange.lowerBound(from));
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>res([]);
+  });
+}
+function put(name,val,key){ if(db && !demo) try{ const o = db.transaction(name,'readwrite').objectStore(name); key===undefined ? o.put(val) : o.put(val,key); }catch(e){} }
+function prune(){
+  if(!db || demo) return;
+  const now = Date.now();
+  try{ for(const [s,k] of [['raw',KEEP_RAW],['min',KEEP_MIN]]) db.transaction(s,'readwrite').objectStore(s).delete(IDBKeyRange.upperBound(now-k)); }catch(e){}
+}
+async function restore(){
+  await openDB();
+  const now = Date.now();
+  raw = await all('raw', now-KEEP_RAW);
+  mins = await all('min', now-KEEP_MIN);
+  if(db) await new Promise(res=>{ const r = db.transaction('meta').objectStore('meta').get('bays'); r.onsuccess=()=>{ bays = (r.result||[]).map(b=>({...b,online:false})); res(); }; r.onerror=res; });
+  // Lanjutkan menit yang sedang berjalan setelah halaman dimuat ulang
+  const cur = Math.floor(now/60e3)*60e3;
+  mins = mins.filter(x=>x.t<cur);
+  for(const s of raw) if(s.t>=cur) accumulate(s);
+}
+
+/* ===== DATA MASUK ===== */
+const num = x => (x===null || x===undefined || x==='' || !Number.isFinite(+x)) ? null : +x;
+function ingest(list, t){
+  if(!Array.isArray(list)) return;
+  const s = {t, m:{}}, next = [];
+  for(const d of list){
+    if(!d) continue;
+    const id = String(d.slave_id ?? d.label);
+    next.push({id, label:d.label || 'METER '+id, nom:num(d.nominal_current), online:!!d.is_online});
+    if(!d.is_online) continue;
+    const v = [d.v12,d.v23,d.v31,d.i1,d.i2,d.i3,d.p_total,d.q_total].map(num);
+    const I = v.slice(3,6).filter(x=>x!==null), V = v.slice(0,3);
+    v.push(I.length ? Math.max(...I) : null, V.includes(null) ? null : (V[0]+V[1]+V[2])/3);
+    s.m[id] = v;
+  }
+  if(!next.length) return;
+  const key = b=>JSON.stringify(b.map(x=>[x.id,x.label,x.nom]));
+  if(key(next)!==key(bays)) put('meta',next.map(({id,label,nom})=>({id,label,nom})),'bays');
+  bays = next; lastMsg = t;
+  raw.push(s); put('raw',s);
+  while(raw.length && raw[0].t < t-KEEP_RAW) raw.shift();
+  accumulate(s);
+}
+function accumulate(s){
+  const t = Math.floor(s.t/60e3)*60e3;
+  if(!acc || acc.t!==t){ if(acc) closeMinute(); acc = {t, m:{}}; }
+  for(const id in s.m){
+    const a = acc.m[id] || (acc.m[id] = {n:Array(10).fill(0),sum:Array(10).fill(0),lo:Array(10).fill(null),hi:Array(10).fill(null)});
+    s.m[id].forEach((x,k)=>{ if(x===null) return; a.n[k]++; a.sum[k]+=x;
+      if(a.lo[k]===null||x<a.lo[k]) a.lo[k]=x; if(a.hi[k]===null||x>a.hi[k]) a.hi[k]=x; });
+  }
+}
+function minuteOf(a){
+  const o = {t:a.t, m:{}};
+  for(const id in a.m){ const x = a.m[id]; o.m[id] = {a:x.sum.map((s,k)=>x.n[k]?s/x.n[k]:null), lo:x.lo, hi:x.hi}; }
+  return o;
+}
+function closeMinute(){
+  const o = minuteOf(acc); mins.push(o); put('min',o);
+  const lim = acc.t-KEEP_MIN; while(mins.length && mins[0].t<lim) mins.shift();
+}
+
+/* ===== WEBSOCKET ===== */
+let ws = null, retry = 0;
+function connect(){
+  clearTimeout(retry);
+  if(ws){ ws.onclose = ws.onmessage = ws.onerror = null; try{ws.close()}catch(e){} }
+  const again = ()=>{ clearTimeout(retry); retry = setTimeout(connect,5000); };
+  const url = !REMOTE ? (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/meter' : 'wss://'+FALLBACK_HOST+'/ws/meter';
+  startedAt = Date.now();
+  try{ ws = new WebSocket(url); }catch(e){ return again(); }
+  ws.onmessage = e=>{ let d; try{ d = JSON.parse(e.data); }catch(err){ return; } ingest(d, Date.now()); render(); };
+  ws.onclose = again;
+}
+
+/* ===== PENGAMBILAN SERI ===== */
+const coarse = ()=> win>60;
+function range(){
+  const src = coarse() ? mins : raw, now = Date.now();
+  let first = src.length ? src[0].t : (acc ? acc.t : now);
+  return [Math.min(Math.max(now-win*60e3, first), now-60e3), now];
+}
+function rows(){
+  const from = range()[0];
+  const src = coarse() ? (acc ? mins.concat(minuteOf(acc)) : mins) : raw;
+  let i = 0; while(i<src.length && src[i].t<from) i++;
+  return src.slice(i);
+}
+function series(rs, bay, k, width){
+  const f = PARAMS[par].pct ? (bay.nom ? 100/bay.nom : null) : 1;
+  const c = coarse(); let pts = rs.map(r=>{ const m = r.m[bay.id]; const x = m ? (c?m.a[k]:m[k]) : null; return [r.t, x===null||x===undefined||f===null ? null : x*f]; });
+  const step = Math.ceil(pts.length/Math.max(200,width));
+  if(step>1){ const out=[]; for(let i=0;i<pts.length;i+=step){ const g=pts.slice(i,i+step), ok=g.filter(p=>p[1]!==null);
+      out.push([g[g.length>>1][0], ok.length ? ok.reduce((s,p)=>s+p[1],0)/ok.length : null]); } pts = out; }
+  pts.gap = Math.max(c?150e3:STALE_MS, step*(c?60e3:2e3)*2.5);
+  return pts;
+}
+
+/* ===== GAMBAR ===== */
+const tz = {timeZone:'Asia/Jakarta',hourCycle:'h23'};
+const F = o => { const f = new Intl.DateTimeFormat('id-ID',{...tz,...o}); return t=>f.format(t).replace(/\./g,':'); };
+const hms = F({hour:'2-digit',minute:'2-digit',second:'2-digit'}), hm = F({hour:'2-digit',minute:'2-digit'}),
+      dm = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short'});
+const stamp = t => win>720 ? dm.format(t)+' '+hm(t) : coarse() ? hm(t) : hms(t);
+const fmt = (x,d) => x===null||x===undefined ? '–' : x.toFixed(d);
+function niceStep(span,n){ const r=span/n, p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
+const TS = [10e3,30e3,60e3,120e3,300e3,600e3,900e3,1800e3,3600e3,7200e3,10800e3,21600e3,43200e3,86400e3,172800e3];
+
+function draw(card){
+  const cv = card.cv, W = cv.clientWidth, H = cv.clientHeight; if(!W||!H) return;
+  const dpr = devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  const g = cv.getContext('2d'), css = getComputedStyle(document.body), C = n=>css.getPropertyValue(n).trim(), P = PARAMS[par];
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  g.font = '600 11px "Plus Jakarta Sans",system-ui,sans-serif';
+  const [x0,x1] = card.range;
+  let lo=Infinity, hi=-Infinity;
+  for(const s of card.series) for(const p of s.pts) if(p[1]!==null){ if(p[1]<lo)lo=p[1]; if(p[1]>hi)hi=p[1]; }
+  if(lo===Infinity){ g.fillStyle=C('--muted'); g.textAlign='center'; g.fillText('Belum ada data pada rentang ini',W/2,H/2); card.x=null; return; }
+  if(P.pct){ lo=0; hi=Math.max(105,card.hiShared*1.05); }
+  else { const mid=(lo+hi)/2, sp=Math.max(P.span,(hi-lo)*1.2); lo=mid-sp/2; hi=mid+sp/2; }
+  const st = P.pct ? (hi>160?50:H>300?20:50) : niceStep(hi-lo, Math.max(2,Math.floor(H/45)));
+  const dec = Math.max(0,-Math.floor(Math.log10(st)+1e-9));
+  const ticks=[]; for(let v=Math.ceil(lo/st-1e-9)*st; v<=hi+1e-9; v+=st) ticks.push(Math.abs(v)<1e-9?0:v);
+  const L = Math.max(...ticks.map(v=>g.measureText(v.toFixed(dec)).width))+10, R=10, T=8, B=20;
+  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  g.lineWidth=1; g.textBaseline='middle'; g.textAlign='right';
+  for(const v of ticks){ const y=Math.round(Y(v))+.5; g.strokeStyle=C('--grid'); g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.fillStyle=C('--muted'); g.fillText(v.toFixed(dec),L-7,y); }
+  // sumbu waktu, dibulatkan ke jam WIB
+  const maxN = Math.max(2,Math.floor((W-L-R)/80)), ts = TS.find(s=>(x1-x0)/s<=maxN)||TS[TS.length-1], off=7*3600e3;
+  g.textBaseline='alphabetic'; g.textAlign='center'; g.fillStyle=C('--muted');
+  for(let t=Math.ceil((x0+off)/ts)*ts-off; t<=x1; t+=ts){
+    const lab = ts>=86400e3 ? dm.format(t) : ts<60e3 ? hms(t) : (ts>=21600e3 && hm(t)==='00:00') ? dm.format(t) : hm(t), w=g.measureText(lab).width/2;
+    if(X(t)-w>=L-4 && X(t)+w<=W) g.fillText(lab,X(t),H-4);
+  }
+  // garis batas
+  const lim = P.pct ? [[LOAD_WARN,LOAD_WARN+'%','--warn'],[LOAD_MAX,'In','--bad']] : (par==='i' && card.bay && card.bay.nom ? [[card.bay.nom,'In '+card.bay.nom+' A','--bad']] : []);
+  for(const [v,lab,col] of lim) if(v>lo&&v<hi){ const y=Math.round(Y(v))+.5; g.strokeStyle=C(col); g.setLineDash([5,4]); g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.setLineDash([]);
+    g.textAlign='left'; g.fillStyle=C('--muted'); g.fillText(lab,L+4,y+12); }
+  // garis data
+  g.lineWidth=2; g.lineJoin='round'; g.lineCap='round';
+  for(const s of card.series){
+    g.strokeStyle=g.fillStyle=C(s.color); g.beginPath(); let prev=null, run=0, lastP=null;
+    const dot = p=>{ g.moveTo(X(p[0])+1,Y(p[1])); g.arc(X(p[0]),Y(p[1]),1,0,7); };
+    for(const p of s.pts){
+      if(p[1]===null){ if(run===1) dot(prev); prev=null; run=0; continue; }
+      if(prev && p[0]-prev[0]<=s.pts.gap){ g.lineTo(X(p[0]),Y(p[1])); run++; }
+      else { if(run===1) dot(prev); g.moveTo(X(p[0]),Y(p[1])); run=1; }
+      prev=lastP=p;
+    }
+    if(run===1) dot(prev);
+    g.stroke();
+    if(lastP && hoverT===null){ g.beginPath(); g.arc(X(lastP[0]),Y(lastP[1]),4,0,7); g.fill(); g.lineWidth=2; g.strokeStyle=C('--card'); g.stroke(); }
+  }
+  // garis bidik, sinkron di semua grafik
+  if(hoverT!==null){
+    const h = Math.min(Math.max(hoverT,x0),x1), x=Math.round(X(h))+.5;
+    g.strokeStyle=C('--muted'); g.lineWidth=1; g.beginPath(); g.moveTo(x,T); g.lineTo(x,H-B); g.stroke();
+    for(const s of card.series){ const p=nearest(s.pts,h); if(p&&p[1]!==null){ g.beginPath(); g.arc(X(p[0]),Y(p[1]),4,0,7); g.fillStyle=C(s.color); g.fill(); g.lineWidth=2; g.strokeStyle=C('--card'); g.stroke(); } }
+    const lab=stamp(h), w=g.measureText(lab).width+12, bx=Math.min(Math.max(x-w/2,L),W-R-w);
+    g.fillStyle=C('--widget'); g.fillRect(bx,H-18,w,18); g.fillStyle=C('--text'); g.textAlign='center'; g.fillText(lab,bx+w/2,H-5);
+  }
+  card.x = {L,R,W,x0,x1};
+}
+function nearest(pts,t){
+  if(!pts.length) return null;
+  let a=0,b=pts.length-1; while(b-a>1){ const m=(a+b)>>1; pts[m][0]<t ? a=m : b=m; }
+  const p = Math.abs(pts[a][0]-t)<Math.abs(pts[b][0]-t) ? pts[a] : pts[b];
+  return Math.abs(p[0]-t)<=pts.gap ? p : null;
+}
+
+/* ===== SUSUNAN KARTU ===== */
+let built = '';
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e; }
+function build(){
+  const key = [view,par,...bays.map(b=>b.id+b.label)].join('|'); if(key===built) return; built=key;
+  const P = PARAMS[par], grid=$('grid'); grid.replaceChildren(); grid.className = view==='all'?'one':''; cards=[];
+  const defs = view==='all'
+    ? [{title:'Semua bay: '+P.name+' ('+P.unit+')'+(P.allNote?', '+P.allNote:''), bay:null, lines:bays.slice(0,6).map((b,i)=>({id:b.id,k:P.all,name:b.label,color:'--s'+(i+1)}))}]
+    : bays.map(b=>({title:b.label,bay:b,lines:P.phase.map(([k,n],i)=>({id:b.id,k,name:n,color:'--s'+(i+1)}))}));
+  for(const d of defs){
+    const c=el('section','card'), top=el('div','top'), badge=el('span','badge'), leg=el('div','legend'), plot=el('div','plot'), cv=el('canvas');
+    top.append(el('h2','',d.title),badge); plot.append(cv); c.append(top,leg,plot); grid.append(c);
+    cv.tabIndex=0; cv.setAttribute('role','img'); cv.setAttribute('aria-label','Grafik '+P.name+' '+d.title+'. Panah kiri dan kanan untuk membaca nilai.');
+    const card={cv,badge,bay:d.bay,series:d.lines.map(l=>{ const s=el('span'),i=el('i'),b=el('b'); i.style.background='var('+l.color+')'; s.append(i,l.name+' ',b); leg.append(s); return {...l,out:b,pts:[]}; })};
+    const move=e=>{ if(!card.x) return; const r=cv.getBoundingClientRect(), {L,R,W,x0,x1}=card.x; hoverT=x0+Math.min(1,Math.max(0,(e.clientX-r.left-L)/(W-L-R)))*(x1-x0); paint(); };
+    const leave=()=>{ hoverT=null; paint(); };
+    cv.addEventListener('pointermove',move); cv.addEventListener('pointerdown',move); cv.addEventListener('pointerleave',leave); cv.addEventListener('blur',leave);
+    cv.addEventListener('keydown',e=>{ if(!card.x) return; if(e.key==='Escape') return leave(); const d={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!d) return; e.preventDefault();
+      const {x0,x1}=card.x; hoverT=Math.min(x1,Math.max(x0,(hoverT??x1)+d*(x1-x0)/100)); paint(); });
+    cards.push(card);
+  }
+}
+function paint(){
+  const P=PARAMS[par];
+  for(const c of cards){
+    for(const s of c.series){
+      const bay=bays.find(b=>b.id===s.id);
+      const p = hoverT!==null ? nearest(s.pts,Math.min(Math.max(hoverT,c.range[0]),c.range[1])) : null;
+      s.out.textContent = fmt(hoverT!==null ? (p&&p[1]) : now(bay,s.k), P.dec)+' '+P.unit;
+    }
+    if(c.bay){
+      const b=bays.find(x=>x.id===c.bay.id), i=now(b,8,true), pct=i!==null&&b.nom?i/b.nom*100:null;
+      const [t,k] = stale() ? ['DATA TERHENTI','bad'] : !b.online ? ['TERPUTUS','bad'] : pct===null ? ['','' ] :
+        pct>=LOAD_MAX ? ['▲ BEBAN LEBIH '+pct.toFixed(1)+'%','bad'] : pct>LOAD_WARN ? ['▲ BEBAN '+pct.toFixed(1)+'%','warn'] : ['BEBAN '+pct.toFixed(1)+'%','ok'];
+      c.badge.textContent=t; c.badge.className='badge '+k;
+    } else c.badge.textContent='';
+    draw(c);
+  }
+}
+const stale = ()=> !lastMsg || Date.now()-lastMsg>STALE_MS;
+function now(b,k,plain){
+  if(!b || stale() || !raw.length) return null; const m=raw[raw.length-1].m[b.id]; const x=m?m[k]:null;
+  return x===null||x===undefined ? null : (!plain&&PARAMS[par].pct ? (b.nom ? x/b.nom*100 : null) : x);
+}
+function table(rs){
+  const P=PARAMS[par], c=coarse(), th=$('tablewrap').querySelector('thead'), tb=$('tablewrap').querySelector('tbody');
+  const tr=(cells,tag)=>{ const r=el('tr'); cells.forEach(x=>r.append(el(tag,'',x))); return r; };
+  th.replaceChildren(tr(['Bay',P.name+' ('+P.unit+')','Sekarang','Minimum','Rata-rata','Maksimum','Waktu maksimum'],'th')); tb.replaceChildren();
+  for(const b of bays) for(const [k,n] of P.phase){
+    const f=P.pct?(b.nom?100/b.nom:null):1; let lo=null,hi=null,ht=null,sum=0,cnt=0;
+    if(f!==null) for(const r of rs){ const m=r.m[b.id]; if(!m) continue; const a=c?m.a[k]:m[k], l=c?m.lo[k]:a, h=c?m.hi[k]:a; if(a===null) continue;
+      sum+=a; cnt++; if(lo===null||l<lo) lo=l; if(hi===null||h>hi){ hi=h; ht=r.t; } }
+    const z=x=>x===null?'–':fmt(x*f,P.dec);
+    tb.append(tr([b.label,n,fmt(now(b,k),P.dec),z(lo),z(cnt?sum/cnt:null),z(hi),ht?stamp(ht):'–'],'td'));
+  }
+}
+function render(){
+  const st=$('status'), has=bays.length&&(raw.length||mins.length||acc);
+  if(demo){ st.textContent='Simulasi'; st.className=''; }
+  else if(!stale()){ st.textContent='Data terakhir '+hms(lastMsg)+' WIB'; st.className='ok'; }
+  else if(lastMsg){ st.textContent='Data terhenti sejak '+hms(lastMsg)+' WIB'; st.className='bad'; }
+  else { const wait=Date.now()-startedAt>STALE_MS||has&&Date.now()-startedAt>4000; st.textContent=wait?'Belum ada data dari server':'Menghubungkan'; st.className=wait?'bad':''; }
+  $('empty').hidden=!!has; $('grid').hidden=!has||view==='table'; $('tablewrap').hidden=!has||view!=='table'; $('csv').disabled=!has;
+  if(!has){ $('note').textContent=''; return; }
+  const rg=range(), rs=rows();
+  const short=Date.now()-win*60e3 < rg[0]-60e3;
+  $('note').textContent=(coarse()?'Nilai rata-rata per menit.':'Setiap pembacaan, sekitar 2 detik.')+(short&&rs.length?' Data tersimpan mulai '+(Date.now()-rs[0].t>43200e3?dm.format(rs[0].t)+' ':'')+hm(rs[0].t)+' WIB.':'');
+  if(view==='table') return table(rs);
+  build();
+  const w=cards[0].cv.clientWidth||400; let hi=0;
+  for(const c of cards){ c.range=rg; for(const s of c.series){ s.pts=series(rs,bays.find(b=>b.id===s.id),s.k,w); for(const p of s.pts) if(p[1]>hi) hi=p[1]; } }
+  for(const c of cards) c.hiShared=hi;
+  paint();
+}
+
+/* ===== CSV (pemisah titik koma, desimal koma) ===== */
+$('csv').onclick=()=>{
+  const c=coarse(), n=x=>x===null||x===undefined?'':String(+x.toFixed(4)).replace('.',',');
+  const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'});
+  const out=[(demo?'SIMULASI ':'')+'Waktu WIB;Bay;In (A);V RS (kV);V ST (kV);V TR (kV);Arus R (A);Arus S (A);Arus T (A);P (MW);Q (MVAR);Arus tertinggi (A)'];
+  for(const r of rows()) for(const b of bays){ const m=r.m[b.id]; if(!m) continue; const a=c?m.a:m;
+    out.push([f.format(r.t),'"'+b.label.replace(/"/g,'""')+'"',n(b.nom),...a.slice(0,8).map(n),n(c?m.hi[8]:m[8])].join(';')); }
+  const u=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv'})), a=el('a');
+  a.href=u; a.download=(demo?'simulasi-':'')+'tren-bangkalan-'+f.format(Date.now()).replace(/[: ]/g,'-')+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000);
+};
+
+/* ===== KONTROL ===== */
+function seg(id,opts,get,set){
+  for(const [v,n] of opts){ const b=el('button','',n); b.onclick=()=>{ set(v); hoverT=null; sync(); render(); }; b.dataset.v=v; $(id).append(b); }
+  const sync=()=>{ for(const b of $(id).children) b.setAttribute('aria-pressed',b.dataset.v===String(get())); }; sync();
+}
+seg('segWin',WINS,()=>win,v=>{win=v;store.set('tr_win',v)});
+seg('segPar',Object.entries(PARAMS).map(([k,p])=>[k,p.name]),()=>par,v=>{par=v;store.set('tr_par',v)});
+seg('segView',VIEWS,()=>view,v=>{view=v;store.set('tr_view',v)});
+function theme(d){ document.body.classList.toggle('dark-mode',d); $('theme').textContent=d?'Mode terang':'Mode gelap'; }
+theme(store.get('theme')!=='light');
+$('theme').onclick=()=>{ const d=!document.body.classList.contains('dark-mode'); store.set('theme',d?'dark':'light'); theme(d); render(); };
+if(REMOTE) $('home').href='https://'+FALLBACK_HOST+'/';
+addEventListener('resize',()=>render());
+
+/* ===== MODE SIMULASI: tidak pernah disimpan ===== */
+function startDemo(){
+  demo=true; clearTimeout(retry); if(ws){ ws.onclose=ws.onmessage=null; try{ws.close()}catch(e){} }
+  $('demo').hidden=false; raw=[]; mins=[]; acc=null; bays=[];
+  const B=[[1,'CONTOH BAY 1',600,470,1],[2,'CONTOH BAY 2',600,478,1],[3,'CONTOH BAY 3',1250,75,-1],[4,'CONTOH BAY 4',720,420,-1],[5,'CONTOH BAY 5',914,570,-1],[6,'CONTOH BAY 6',914,205,-1]];
+  const make=t=>{ const h=((t/3600e3+7)%24), day=.86+.16*Math.exp(-((h-19)**2)/8)+.05*Math.sin((h-8)/24*6.283), w=Math.sin(t/41e4)*.012+Math.sin(t/97e3)*.006;
+    return B.map(([id,label,nom,I,dir])=>{ const n=()=>(Math.random()-.5)*.004, i=I*(day+w), v=148.5-3*(day-.86)/.16+Math.sin(t/7e5)*.4, V=[v*(1+n()/4),v*(1.008+n()/4),v*(.997+n()/4)], A=[i*(.97+n()),i*(1.02+n()),i*(1.01+n())];
+      return {slave_id:id,label,nominal_current:nom,is_online:true,v12:V[0],v23:V[1],v31:V[2],i1:A[0],i2:A[1],i3:A[2],p_total:dir*1.732*v*i*.99/1000,q_total:-dir*1.732*v*i*.1/1000}; }); };
+  const t1=Date.now(); for(let t=t1-KEEP_MIN+60e3;t<t1-KEEP_RAW;t+=60e3) ingest(make(t),t);
+  for(let t=t1-KEEP_RAW+2e3;t<=t1;t+=2e3) ingest(make(t),t);
+  setInterval(()=>{ const t=Date.now(); ingest(make(t),t); render(); },2000); render();
+}
+$('trydemo').onclick=startDemo;
+$('exitdemo').onclick=e=>{ e.preventDefault(); if(DEMO) location.search=''; else location.reload(); };
+
+setInterval(()=>{ $('clock').textContent=hms(Date.now())+' WIB'; if(stale()) render();
+  if(!demo && Date.now()-Math.max(lastMsg,startedAt)>15000) connect(); },1000);
+if(DEMO) startDemo();
+else restore().then(()=>{ prune(); setInterval(prune,600e3); render(); if(!demo) connect(); });
+</script>
+</body>
+</html>
